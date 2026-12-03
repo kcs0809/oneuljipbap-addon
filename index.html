@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘집밥 추가상품 안내</title>
+<meta name="description" content="오늘집밥 반찬과 함께 받을 수 있는 추가상품 안내">
+<style>
+  :root { --ink:#161616; --cream:#f1e9de; --ivory:#f6f2e7; --line:#e3dccd; --muted:#7a7268; --gold:#c9a45c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ivory); color:#222; font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:860px; margin:0 auto; }
+  header { background:var(--ink); color:var(--cream); text-align:center; padding:56px 24px 48px; }
+  .mark { width:46px; height:46px; margin:0 auto 18px; border:1px solid #8d8579; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; line-height:1.15; color:#d9d0c2; }
+  h1 { font-family:"Noto Serif KR","Nanum Myeongjo",serif; font-weight:700; font-size:34px; margin:0 0 12px; letter-spacing:-0.02em; }
+  header p { margin:0; color:#b9b1a5; font-size:15px; line-height:1.6; word-break:keep-all; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:24px 16px 8px; }
+  @media (min-width:640px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; padding:32px 24px 8px; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; text-align:left; padding:0; font:inherit; color:inherit; cursor:pointer; display:flex; flex-direction:column; }
+  .card:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .card img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:#eee; }
+  .card .body { padding:12px 12px 14px; display:flex; flex-direction:column; gap:4px; flex:1; }
+  .card h2 { font-size:15px; margin:0; line-height:1.35; word-break:keep-all; }
+  .card .sub { font-size:12px; color:var(--muted); line-height:1.45; word-break:keep-all; }
+  .card .price { margin-top:auto; padding-top:6px; font-weight:800; font-size:16px; }
+  .card .more { font-size:12px; color:#9a7b3d; }
+  .note { margin:18px 16px 0; padding:16px 18px; background:#fff; border:1px solid var(--line); border-radius:12px; font-size:13px; color:#555; line-height:1.7; word-break:keep-all; }
+  footer { text-align:center; color:var(--muted); font-size:13px; line-height:1.8; padding:28px 16px 110px; }
+  .order { position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(246,242,231,.96); border-top:1px solid var(--line); z-index:5; }
+  .order a { display:block; max-width:560px; margin:0 auto; text-align:center; background:var(--ink); color:var(--cream); text-decoration:none; font-weight:800; font-size:17px; padding:16px; border-radius:12px; }
+  .order small { display:block; font-weight:400; font-size:12px; color:#b9b1a5; margin-top:2px; }
+  footer b { color:#333; }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; z-index:20; align-items:flex-end; justify-content:center; }
+  .sheet.on { display:flex; }
+  .panel { background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:26px 22px calc(18px + env(safe-area-inset-bottom)); }
+  .panel h2 { font-size:19px; margin:0 0 14px; }
+  .panel ol { margin:0 0 18px; padding-left:20px; line-height:1.75; font-size:15px; color:#333; word-break:keep-all; }
+  .panel .go { display:block; text-align:center; background:var(--ink); color:var(--cream); text-decoration:none; font-weight:800; font-size:17px; padding:16px; border-radius:12px; }
+  .panel .small { font-size:12px; color:var(--muted); text-align:center; margin:10px 0 6px; line-height:1.6; word-break:keep-all; }
+  .panel .x { display:block; margin:0 auto; background:none; border:0; color:#666; font-size:14px; padding:8px 16px; cursor:pointer; }
+  /* 상세 보기 */
+  .viewer { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; z-index:10; }
+  .viewer.on { display:block; }
+  .viewer .scroll { position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .viewer img { display:block; width:100%; max-width:860px; margin:0 auto; }
+  .viewer button { position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:#fff; color:#111; font-size:22px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">오늘<br>집밥</div>
+    <h1>추가상품</h1>
+    <p>반찬 받는 날 함께 받을 수 있는 상품이에요.<br>사진을 누르면 자세한 설명을 볼 수 있어요.</p>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <b>오늘집밥</b><br>
+    카카오톡 채널 '오늘집밥' · <a href="tel:01065065354" style="color:inherit">010-6506-5354</a>
+  </footer>
+</div>
+
+<div class="order"><a id="orderBtn" href="#how" role="button">주문하기<small>노크타운 앱에서 주문해요</small></a></div>
+
+<!-- 주문 방법 안내 → 노크타운 앱 열기 -->
+<div class="sheet" id="how" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="panel">
+    <h2 id="howTitle">주문은 노크타운 앱에서 해요</h2>
+    <ol>
+      <li><b>노크타운 앱</b>을 열고 로그인해요.</li>
+      <li>우리 단지 화면에서 <b>'오늘집밥'</b>을 눌러요.</li>
+      <li>받을 날짜와 반찬을 고르고, 원하는 <b>추가상품</b>을 함께 담아요.</li>
+      <li>결제하면 주문 끝! 반찬 받는 날 함께 문 앞에 두고 가요.</li>
+    </ol>
+    <a class="go" id="appBtn" href="#">노크타운 앱 열기</a>
+    <p class="small">앱이 없으면 설치 화면으로 이동해요. 궁금한 점은 카카오톡 채널 '오늘집밥' · 010-6506-5354</p>
+    <button type="button" class="x" id="howClose">닫기</button>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="상품 자세히 보기">
+  <div class="scroll" id="vscroll"><img id="vimg" alt=""></div>
+  <button type="button" id="vclose" aria-label="닫기">×</button>
+</div>
+
+<script>
+  var ITEMS = [
+    { id: "honeystick", name: "꿀가득 허니스틱 15g × 10포", sub: "15g × 10포 · 톡 뜯어 바로", price: 7200 },
+    { id: "kimchi",     name: "김치찌개 420g",              sub: "420g · 데워서 바로",          price: 6600 },
+    { id: "suyuk",      name: "삼겹 수육 150g",             sub: "썰어서 · 한 팩씩",            price: 6500 },
+    { id: "jokbal",     name: "순살족발 150g",              sub: "뼈 없이 · 썰어서 · 한 팩씩",   price: 6500 },
+    { id: "pyeonyuk",   name: "순살편육 150g",              sub: "국산 돼지고기 · 얇게 썰어 · 한 팩씩", price: 6300 },
+    { id: "gochujang",  name: "비빔고추장소스 2kg",          sub: "당류 절감 10% · 2kg 파우치",   price: 15900 },
+    { id: "macaron",    name: "마카롱",                     sub: "초코 · 모카 · 산딸기 · 낱개 포장", price: 1700 }
+  ];
+  // 노크타운 앱 열기: 안드로이드는 설치돼 있으면 앱, 없으면 플레이스토어. 아이폰은 앱스토어(설치돼 있으면 '열기')
+  var PLAY = "https://play.google.com/store/apps/details?id=io.lifeknock.app";
+  var APPSTORE = "https://apps.apple.com/kr/app/id1634616334";
+  var ua = navigator.userAgent;
+  var appUrl = /Android/i.test(ua) ? "intent://#Intent;package=io.lifeknock.app;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"
+             : /iPhone|iPad|iPod|Macintosh/i.test(ua) && "ontouchend" in document ? APPSTORE
+             : /iPhone|iPad|iPod/i.test(ua) ? APPSTORE : PLAY;
+  document.getElementById("appBtn").href = appUrl;
+  var sheet = document.getElementById("how");
+  document.getElementById("orderBtn").onclick = function (e) { e.preventDefault(); sheet.classList.add("on"); document.getElementById("appBtn").focus(); };
+  document.getElementById("howClose").onclick = function () { sheet.classList.remove("on"); document.getElementById("orderBtn").focus(); };
+  sheet.onclick = function (e) { if (e.target === sheet) sheet.classList.remove("on"); };
+  function won(n) { return n.toLocaleString("ko-KR") + "원"; }
+  var grid = document.getElementById("grid");
+  ITEMS.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "card";
+    b.setAttribute("aria-label", p.name + " 자세히 보기");
+    b.innerHTML = '<img loading="lazy" alt="">' +
+      '<div class="body"><h2></h2><div class="sub"></div><div class="price"></div><div class="more">자세히 보기 ›</div></div>';
+    b.querySelector("img").src = "img/" + p.id + ".jpg";
+    b.querySelector("img").alt = p.name;
+    b.querySelector("h2").textContent = p.name;
+    b.querySelector(".sub").textContent = p.sub;
+    b.querySelector(".price").textContent = won(p.price);
+    b.onclick = function () { openDetail(p, b); };
+    grid.appendChild(b);
+  });
+  var viewer = document.getElementById("viewer"), vimg = document.getElementById("vimg"), last = null;
+  function openDetail(p, from) {
+    last = from; vimg.src = "img/" + p.id + "_detail.jpg"; vimg.alt = p.name + " 상세 설명";
+    document.getElementById("vscroll").scrollTop = 0;
+    viewer.classList.add("on"); document.body.style.overflow = "hidden";
+    document.getElementById("vclose").focus();
+  }
+  function closeDetail() { viewer.classList.remove("on"); document.body.style.overflow = ""; if (last) last.focus(); }
+  document.getElementById("vclose").onclick = closeDetail;
+  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (viewer.classList.contains("on")) closeDetail(); else sheet.classList.remove("on"); });
+</script>
+</body>
+</html>
