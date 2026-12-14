@@ -53,6 +53,9 @@
   .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:4px 10px 4px 4px; font-size:13px; font-weight:700; background:#fff; }
   .chip i { font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--navy); color:#fff; font-size:11px; display:inline-flex; align-items:center; justify-content:center; }
   .arr { color:#c9a52a; font-size:11px; }
+  /* 한글 글꼴은 글자 아래 여백이 커서 박스 안에서 아래로 쏠려 보인다: 줄높이 1로 맞추고 위아래 여백으로 가운데 */
+  .label, .tag, .pill, .chip, .chip i, .check::before { line-height:1; }
+  .label { padding:8px 22px 7px 14px; } .tag { padding:3px 7px; } .pill { padding:9px 16px 8px; } .chip { padding:5px 10px 5px 5px; }
   .check { display:flex; gap:10px; align-items:flex-start; padding:10px 2px; border-bottom:1px dashed var(--line); font-size:14px; line-height:1.55; }
   .check::before { content:"✓"; flex:0 0 22px; height:22px; border-radius:50%; background:var(--navy); color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; margin-top:1px; }
   .contact { display:grid; grid-template-columns:repeat(3,1fr); background:var(--navy); color:#fff; border-radius:4px; margin-top:14px; text-align:center; }
