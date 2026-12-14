@@ -10,12 +10,14 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--navy); font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; -webkit-font-smoothing:antialiased; }
   .top { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:4px; height:54px; padding:0 8px; background:rgba(29,39,57,.97); border-bottom:1px solid #34405a; }
-  .back { display:inline-flex; align-items:center; gap:4px; color:#fff; text-decoration:none; font-size:15px; font-weight:600; padding:8px 10px; border-radius:8px; }
-  .back svg { width:22px; height:22px; }
-  .back:hover, .back:focus-visible { background:#2b3750; outline:none; }
-  .top h1 { flex:1; text-align:center; color:#fff; font-size:16px; font-weight:700; margin:0 76px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .back, .share { display:inline-flex; background:none; border:0; font:inherit; cursor:pointer; align-items:center; gap:4px; color:#fff; text-decoration:none; font-size:15px; font-weight:600; padding:8px 10px; border-radius:8px; }
+  .back svg, .share svg { width:22px; height:22px; }
+  .back:hover, .back:focus-visible, .share:hover, .share:focus-visible { background:#2b3750; outline:none; }
+  .top h1 { flex:1; text-align:center; color:#fff; font-size:16px; font-weight:700; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   main { max-width:860px; margin:0 auto; background:#fff; min-height:60vh; }
   main img { display:block; width:100%; height:auto; }
+  .toast { position:fixed; left:50%; top:66px; transform:translateX(-50%); background:#fff; color:var(--ink); font-size:14px; font-weight:600; padding:10px 16px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:9; display:none; }
+  .toast.on { display:block; }
   .missing { color:#fff; text-align:center; padding:80px 16px; background:var(--navy); }
   .missing a { color:var(--yellow); }
   .pad { height:96px; }
@@ -28,7 +30,9 @@
 <div class="top">
   <a class="back" id="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>돌아가기</a>
   <h1 id="name"></h1>
+  <button type="button" class="share" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>공유하기</button>
 </div>
+<div class="toast" id="toast" role="status"></div>
 <main id="main"></main>
 <div class="pad"></div>
 <div class="order"><a href="./#how">주문하기<small>노크타운 앱에서 주문해요</small></a></div>
@@ -46,6 +50,14 @@
   } else {
     main.className = "missing"; main.innerHTML = '상품을 찾을 수 없어요. <a href="./">추가상품 목록으로</a>';
   }
+  // 공유하기: 휴대폰은 카톡·문자 등 기본 공유창, 지원 안 하면 주소를 복사
+  function toast(t) { var el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); setTimeout(function () { el.classList.remove("on"); }, 2200); }
+  document.getElementById("share").onclick = function () {
+    var data = { title: (p ? p.name + " · " : "") + "오늘집밥 추가상품", url: location.href };
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { toast("주소를 복사했어요. 원하는 곳에 붙여 넣으세요."); }, function () { prompt("이 주소를 복사하세요", location.href); });
+    else prompt("이 주소를 복사하세요", location.href);
+  };
   // 목록에서 왔으면 뒤로 가기(보던 위치 그대로), 링크로 바로 들어왔으면 목록으로
   document.getElementById("back").onclick = function (e) {
     if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
