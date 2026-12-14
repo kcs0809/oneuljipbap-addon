@@ -26,7 +26,7 @@
   .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; }
   @media (min-width:640px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px 16px; } .panel { padding:32px 22px 22px; } h1 { font-size:46px; } }
   @media (min-width:820px) { .grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-  .card { background:none; border:0; padding:0; text-align:left; font:inherit; color:inherit; cursor:pointer; display:flex; flex-direction:column; gap:3px; }
+  .card { background:none; border:0; padding:0; text-align:left; font:inherit; color:inherit; cursor:pointer; text-decoration:none; display:flex; flex-direction:column; gap:3px; }
   .card:focus-visible { outline:3px solid var(--yellow); outline-offset:4px; border-radius:4px; }
   .card img { width:100%; height:auto; aspect-ratio:1/1; object-fit:cover; display:block; background:#eee; border-radius:2px; margin-bottom:8px; }
   .tag { align-self:flex-start; font-size:12px; font-weight:700; border:1.5px solid; border-radius:4px; padding:1px 7px; margin-bottom:4px; background:#fff; }
@@ -71,11 +71,6 @@
   .panel2 .go { display:block; text-align:center; background:var(--navy); color:var(--yellow); text-decoration:none; font-weight:700; font-size:17px; padding:15px; border-radius:10px; margin-top:16px; }
   .panel2 .small { font-size:12px; color:var(--muted); text-align:center; margin:10px 0 4px; line-height:1.6; }
   .panel2 .x { display:block; margin:0 auto; background:none; border:0; color:#666; font-size:14px; padding:8px 16px; cursor:pointer; }
-  .viewer { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; z-index:10; }
-  .viewer.on { display:block; }
-  .viewer .scroll { position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
-  .viewer img { display:block; width:100%; max-width:860px; margin:0 auto; }
-  .viewer button { position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:#fff; color:#111; font-size:22px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); }
 </style>
 </head>
 <body>
@@ -142,26 +137,8 @@
   </div>
 </div>
 
-<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="상품 자세히 보기">
-  <div class="scroll" id="vscroll"><img id="vimg" alt=""></div>
-  <button type="button" id="vclose" aria-label="닫기">×</button>
-</div>
-
+<script src="items.js"></script>
 <script>
-  // 안내문과 같은 순서·문구. keep: f=냉동, c=냉장, r=실온
-  var ITEMS = [
-    { id: "kimchi",     name: "김치찌개",       sub: "420g · 1팩",          price: 6600,  keep: "f" },
-    { id: "suyuk",      name: "삼겹 수육",      sub: "150g · 1인분",        price: 6500,  keep: "f" },
-    { id: "jokbal",     name: "순살족발",       sub: "150g · 1팩",          price: 6500,  keep: "f" },
-    { id: "pyeonyuk",   name: "순살편육",       sub: "150g · 1팩",          price: 6300,  keep: "f" },
-    { id: "gochujang",  name: "비빔고추장소스", sub: "2kg 파우치",           price: 15900, keep: "c" },
-    { id: "ojingeo",    name: "오징어젓",       sub: "250g",                price: 7900,  keep: "c" },
-    { id: "ssiat",      name: "씨앗젓갈",       sub: "250g",                price: 8900,  keep: "c" },
-    { id: "nakji",      name: "낙지젓",         sub: "250g",                price: 9900,  keep: "c" },
-    { id: "honeystick", name: "꿀가득 허니스틱", sub: "15g × 10포",          price: 7200,  keep: "r" },
-    { id: "macaron",    name: "마카롱",         sub: "초코·모카·산딸기 · 1개", price: 1700,  keep: "f" }
-  ];
-  var KEEP = { f: "냉동", c: "냉장", r: "실온" };
   // 노크타운 앱 열기: 안드로이드는 설치돼 있으면 앱, 없으면 플레이스토어. 아이폰은 앱스토어(설치돼 있으면 '열기')
   var PLAY = "https://play.google.com/store/apps/details?id=io.lifeknock.app";
   var APPSTORE = "https://apps.apple.com/kr/app/id1634616334";
@@ -176,8 +153,8 @@
   sheet.onclick = function (e) { if (e.target === sheet) sheet.classList.remove("on"); };
   var grid = document.getElementById("grid");
   ITEMS.forEach(function (p) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "card";
+    var b = document.createElement("a");
+    b.className = "card"; b.href = "detail.html?p=" + p.id;
     b.setAttribute("aria-label", p.name + " 자세히 보기");
     b.innerHTML = '<img loading="lazy" alt="" width="480" height="480"><span class="tag ' + p.keep + '"></span><h2></h2><div class="sub"></div><div class="price"><span></span><small>원</small></div><div class="more">자세히 보기 ›</div>';
     b.querySelector("img").src = "img/" + p.id + ".jpg";
@@ -186,19 +163,11 @@
     b.querySelector("h2").textContent = p.name;
     b.querySelector(".sub").textContent = p.sub;
     b.querySelector(".price span").textContent = p.price.toLocaleString("ko-KR");
-    b.onclick = function () { openDetail(p, b); };
     grid.appendChild(b);
   });
-  var viewer = document.getElementById("viewer"), vimg = document.getElementById("vimg"), last = null;
-  function openDetail(p, from) {
-    last = from; vimg.src = "img/" + p.id + "_detail.jpg"; vimg.alt = p.name + " 상세 설명";
-    document.getElementById("vscroll").scrollTop = 0;
-    viewer.classList.add("on"); document.body.style.overflow = "hidden";
-    document.getElementById("vclose").focus();
-  }
-  function closeDetail() { viewer.classList.remove("on"); document.body.style.overflow = ""; if (last) last.focus(); }
-  document.getElementById("vclose").onclick = closeDetail;
-  document.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (viewer.classList.contains("on")) closeDetail(); else sheet.classList.remove("on"); });
+  // 상세에서 '주문하기'로 오면(#how) 주문 안내를 바로 연다
+  if (location.hash === "#how") sheet.classList.add("on");
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") sheet.classList.remove("on"); });
 </script>
 </body>
 </html>
